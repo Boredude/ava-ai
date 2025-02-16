@@ -3,11 +3,10 @@ import logger from "../config/logger";
 import { geminiApiKeys } from "../secret";
 import { handleError } from "../utils";
 import { InstagramCommentSchema } from "./schema";
+import { readFileSync } from "fs";
 
 
-
-
-export async function runAgent(schema: InstagramCommentSchema, prompt: string): Promise<any> {
+export async function runAgent(schema: InstagramCommentSchema, prompt: string, imagePath?: string): Promise<any> {
     let currentApiKeyIndex = 0;  
     let geminiApiKey = geminiApiKeys[currentApiKeyIndex];
 
@@ -26,8 +25,19 @@ export async function runAgent(schema: InstagramCommentSchema, prompt: string): 
         generationConfig,
     });
 
+    let image;
+    if (imagePath) {
+        image = {
+            inlineData: {
+              data: Buffer.from(readFileSync("cookie.png")).toString("base64"),
+              mimeType: "image/png",
+            },
+          };
+    }
+
     try {
-        const result = await model.generateContent(prompt);
+        const modelInput = image ? [prompt, image] : prompt;
+        const result = await model.generateContent(modelInput);
 
         if (!result || !result.response) {
             logger.info("No response received from the AI model. || Service Unavailable");
