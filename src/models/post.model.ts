@@ -43,9 +43,9 @@ export class Post implements IInteractable {
         let caption = "";
         if (captionElement) {
             caption = await captionElement.evaluate((el: HTMLElement) => el.innerText);
-            console.log(`Caption for post: ${caption}`);
+            logger.info(`Caption for post: ${caption}`);
         } else {
-            console.log(`No caption found for post.`);
+            logger.info(`No caption found for post.`);
             return "";
         }
 
@@ -53,12 +53,12 @@ export class Post implements IInteractable {
         const moreLinkSelector = `div.x9f619 span._ap3a span div span.x1lliihq`;
         const moreLink = await this.handle.$(moreLinkSelector);
         if (moreLink) {
-            console.log(`Expanding caption for post ...`);
+            logger.info(`Expanding caption for post ...`);
             await moreLink.click(); // Click the '...more' link to expand the caption
             const expandedCaption = await captionElement.evaluate(
                 (el: HTMLElement) => el.innerText
             );
-            console.log(
+            logger.info(
                 `Expanded Caption for post: ${expandedCaption}`
             );
             caption = expandedCaption; // Update caption with expanded content
@@ -72,21 +72,9 @@ export class Post implements IInteractable {
         return contentElement;
     }
 
-    public shouldInteractWith = async (): Promise<{
-        result: boolean;
-        reason?: string;
-    }> => {
+    public shouldInteractWith = async (): Promise<boolean> => {
         const description = await this.getDescription();
-        if (description === 'Sponsored') {
-            return {
-                result: false,
-                reason: 'Post is sponsored.'
-            }
-        }
-
-        return {
-            result: true
-        }
+        return description !== 'Sponsored';
     }
 
     public markAsInteracted = async (): Promise<void> => {

@@ -1,6 +1,7 @@
 import { ElementHandle, Page } from "puppeteer";
 import { Post } from "../models/post.model";
 import { ISingleInteraction } from "./single.interaction";
+import logger from "../config/logger";
 
 export class PostLikeInteraction implements ISingleInteraction<Post> {
     interactable: Post;
@@ -13,11 +14,11 @@ export class PostLikeInteraction implements ISingleInteraction<Post> {
 
     async interact(): Promise<boolean> {
         try {
-            console.log(`Liking post ...`);
+            logger.info(`Liking post ...`);
             const likeButton = await this.getLikeButton();
             await likeButton!.click();
             await this.page.keyboard.press("Enter");
-            console.log(`Post liked.`);
+            logger.info(`Post liked.`);
             return true;
         } catch (error) {
             console.error("Failed to like the post:", error);
@@ -25,14 +26,12 @@ export class PostLikeInteraction implements ISingleInteraction<Post> {
         }
     }
 
-    async canInteract(): Promise<{ result: boolean; reason?: string }> {
+    async canInteract(): Promise<boolean> {
         // get like button
         const likeButton = await this.getLikeButton();
         if (!likeButton) {
-            return {
-                result: false,
-                reason: "Like button not found."
-            };
+            console.error("Like button not found.");
+            return false;
         }
 
         const ariaLabel = await likeButton?.evaluate((el: Element) =>
@@ -40,15 +39,11 @@ export class PostLikeInteraction implements ISingleInteraction<Post> {
         );
 
         if (ariaLabel === "Unlike") {
-            return  {
-                result: false,
-                reason: "Post is already liked."
-            }
+            logger.info("Post is already liked.");
+            return false;
         }
 
-        return {
-            result: true
-        }
+        return true;
     }
 
     private getLikeButton = async (): Promise<ElementHandle<SVGSVGElement> | null> => {

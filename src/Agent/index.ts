@@ -2,11 +2,11 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import logger from "../config/logger";
 import { geminiApiKeys } from "../secret";
 import { handleError } from "../utils";
-import { InstagramCommentSchema } from "./schema";
 import { readFileSync } from "fs";
+import { ISchema } from "./schema/schema";
 
 
-export async function runAgent(schema: InstagramCommentSchema, prompt: string, imagePath?: string): Promise<any> {
+export async function run(schema: ISchema, prompt: string, imagePath?: string): Promise<any> {
     let currentApiKeyIndex = 0;  
     let geminiApiKey = geminiApiKeys[currentApiKeyIndex];
 
@@ -29,7 +29,7 @@ export async function runAgent(schema: InstagramCommentSchema, prompt: string, i
     if (imagePath) {
         image = {
             inlineData: {
-              data: Buffer.from(readFileSync("cookie.png")).toString("base64"),
+              data: Buffer.from(readFileSync(imagePath)).toString("base64"),
               mimeType: "image/png",
             },
           };
@@ -50,6 +50,6 @@ export async function runAgent(schema: InstagramCommentSchema, prompt: string, i
         return data;
 
     } catch (error) {
-        await handleError(error, currentApiKeyIndex, schema, prompt, runAgent);
+        await handleError(error, currentApiKeyIndex, schema, prompt, run);
     }
 }

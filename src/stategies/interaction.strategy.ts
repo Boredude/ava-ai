@@ -21,8 +21,7 @@ export abstract class InteractionStrategy<T extends IInteractable> {
     private getPossibleInteractions = async (): Promise<ISingleInteraction<T>[]> => {
         const possibleInteractions = [];
         for (const { interaction } of this.interactions) {
-            const canInteract = await interaction.canInteract();
-            if (canInteract.result) {
+            if (await interaction.canInteract()) {
                 possibleInteractions.push(interaction);
             }
         }
@@ -30,11 +29,10 @@ export abstract class InteractionStrategy<T extends IInteractable> {
     }
 
 
-
     public execute = async (): Promise<boolean> => {
         const possibleInteractions = await this.getPossibleInteractions();
         if (possibleInteractions.length === 0) {
-            console.log("No possible interactions found.");
+            logger.info("No possible interactions found.");
             return false;
         }
 

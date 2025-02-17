@@ -29,16 +29,10 @@ export abstract class MultipleInteraction<T extends IInteractable> implements IS
         }
     }
 
-    async canInteract(): Promise<{ result: boolean; reason?: string }> {
-        for (const interaction of this.interactions) {
-            const canInteract = await interaction.canInteract();
-            if (!canInteract.result) {
-                return canInteract;
-            }
-        }
-        return {
-            result: true
-        };
+    async canInteract(): Promise<boolean> {
+        const promises = this.interactions.map(interaction => interaction.canInteract());
+        const results = await Promise.all(promises);
+        return results.every(result => result);
     }
 }
 
