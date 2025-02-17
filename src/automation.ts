@@ -6,6 +6,7 @@ import { Server } from "proxy-chain";
 import logger from "./config/logger";
 import { Instagram_cookiesExist, loadCookies, saveCookies } from "./utils";
 import { feedOperator } from "./operators/feed.operator";
+import { exploreOperator } from "./operators/explore.operator";
 
 // Add stealth plugin to puppeteer
 puppeteer.use(StealthPlugin());
@@ -108,7 +109,9 @@ export class Automation {
             throw new Error("Automation was not initialized.");
         }
 
-        await feedOperator.operate(this.page, this.browser);
+        // TODO: define the operations to be performed
+        // await feedOperator.operate(this.page, this.browser,{ numOfInteractables: 50 });
+        await exploreOperator.operate(this.page, this.browser, { numOfInteractables: 10 });
     }
 
     public close = async (): Promise<void> => {

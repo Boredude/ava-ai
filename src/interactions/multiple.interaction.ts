@@ -1,5 +1,5 @@
 import { Page } from "puppeteer";
-import { IInteractable } from "../models/interactable.model";
+import { IInteractable } from "../models";
 import { ISingleInteraction } from "./single.interaction";
 
 export abstract class MultipleInteraction<T extends IInteractable> implements ISingleInteraction<T> {

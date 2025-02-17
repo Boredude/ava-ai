@@ -1,7 +1,7 @@
 import { Page } from "puppeteer";
-import { PostLikeAndCommentInteraction } from "../interactions/post.like.comment.interaction";
-import { PostLikeInteraction } from "../interactions/post.like.interaction";
-import { Post } from "../models/post.model";
+import { PostLikeAndCommentInteraction } from "../interactions";
+import { PostLikeInteraction } from "../interactions";
+import { Post } from "../models";
 import { InteractionStrategy } from "./interaction.strategy";
 
 export class PostInteractionStrategy extends InteractionStrategy<Post> {

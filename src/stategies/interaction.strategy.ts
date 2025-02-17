@@ -1,5 +1,6 @@
-import { ISingleInteraction } from "../interactions/single.interaction";
-import { IInteractable } from "../models/interactable.model";
+import logger from "../config/logger";
+import { ISingleInteraction } from "../interactions";
+import { IInteractable } from "../models";
 
 export type WeightedInteraction<T extends IInteractable> = {
     interaction: ISingleInteraction<T>;
