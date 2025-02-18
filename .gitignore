@@ -126,3 +126,6 @@ public/build
 
 # Plop js template files
 .plop-templates
+
+# db
+/db/*.json

@@ -111,7 +111,7 @@ export class Automation {
 
         // TODO: define the operations to be performed
         // await feedOperator.operate(this.page, this.browser,{ numOfInteractables: 50 });
-        await exploreOperator.operate(this.page, this.browser, { numOfInteractables: 10 });
+        await exploreOperator.operate(this.page, this.browser, { numOfInteractables: 1 });
     }
 
     public close = async (): Promise<void> => {

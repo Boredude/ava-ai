@@ -16,16 +16,17 @@ export class ProfileFollowInteraction implements ISingleInteraction<Profile> {
         try {
             logger.info(`Following profile ...`);
             const followButton = await this.getFollowButton();
+            if (!followButton) {
+                console.error("Follow button not found.");
+                return false;
+            }
+            // click the follow button
             await followButton!.click();
-            await this.page.waitForFunction(async () => {
-                // get follow button
-                const followButton = await this.getFollowButton();
-                // read inner text
-                const innerText = await followButton?.evaluate((el) => el.innerText);
+            // wait until the button changes to "Following" or "Requested"
+            await this.page.waitForFunction(async (followButton) => {
                 // wait until the button changes to "Following" or "Requested"
-                return innerText === "Following" || innerText === "Requested";
-            }, {});
-            logger.info(`Profile followed.`);
+                return followButton.innerText === "Following" || followButton.innerText === "Requested";
+            }, {}, followButton);
             return true;
         } catch (error) {
             console.error("Failed to follow the profile:", error);

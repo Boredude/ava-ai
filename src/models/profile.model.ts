@@ -1,5 +1,6 @@
 import { ElementHandle } from "puppeteer";
 import { IInteractable } from "./interactable.model";
+import { blacklistProfileRepository, followedProfileRepository } from "../repositories";
 
 export class Profile implements IInteractable {
     
@@ -57,13 +58,26 @@ export class Profile implements IInteractable {
         return this.profileExtraInfo;
     }
 
+    public getMutualFollowers = async (): Promise<number> => {
+        const regex = /\+\s*(?<followers>\d+)\s*more/;
+        const text = await this.getProfileExtraInfo();
+        const match = text.match(regex);
+        return parseInt(match?.groups?.followers || "0");
+    }
+
     public shouldInteractWith = async (): Promise<boolean> => {
-        // TODO: verify he is not in a blacklist
-        throw new Error("Method not implemented.");
+        // get profile name
+        const profileName = await this.getProfileName();
+        // verify he is not blacklisted
+        return !await blacklistProfileRepository.isBlacklisted(profileName);
     }
 
     public markAsInteracted = async (): Promise<void> => {
-        // TODO: save to database
-        throw new Error("Method not implemented.");
+        // save to database
+        await followedProfileRepository.insert({
+            name: await this.getProfileName(),
+            link: await this.getProfileLink(),
+            followedAt: Date.now()
+        })
     }
 }
