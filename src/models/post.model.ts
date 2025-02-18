@@ -1,32 +1,54 @@
-import { ElementHandle, Page } from "puppeteer";
+import { ElementHandle } from "puppeteer";
 import { v4 as uuid } from 'uuid';
 import { IInteractable } from "./interactable.model";
+import logger from "../config/logger";
 
 export class Post implements IInteractable {
     
     public readonly id: string = uuid();
     public readonly handle: ElementHandle<HTMLElement>;
+    
+    private profileName: string | undefined;
+    private profileLink: string | undefined;
+    private description: string | undefined;
+    private caption: string | undefined;
 
     constructor(handle: ElementHandle<HTMLElement>) {
         this.handle = handle;
     }
 
-    public getProfileName = async () => {
-        const profileName = await this.handle.$('div > div > div > div:nth-of-type(2) a');
-        const innerText = await profileName?.evaluate(el => el.innerText);
-        return innerText;
+    public getProfileName = async (): Promise<string> => {
+        // if we have already fetched the profile name, return it
+        if (this.profileName) {
+            return this.profileName;
+        }
+        // otherwise, fetch the profile name and return it
+        const element = await this.handle.$('div > div > div > div:nth-of-type(2) a');
+        this.profileName = await element?.evaluate(el => el.innerText) || '';
+        return this.profileName;
     }
 
     public getProfileLink = async () => {
-        const profileName = await this.handle.$('div > div > div > div:nth-of-type(2) a');
-        const href = await profileName?.evaluate(el => el.getAttribute('href'));   
-        return `https://www.instagram.com${href}`;
+        // if we have already fetched the profile link, return it
+        if (this.profileLink) {
+            return this.profileLink;
+        }
+        // otherwise, fetch the profile link and return it
+        const element = await this.handle.$('div > div > div > div:nth-of-type(2) a');
+        const href = await element?.evaluate(el => el.getAttribute('href'));   
+        this.profileLink = `https://www.instagram.com${href}`;
+        return this.profileLink;
     }
     
     public getDescription = async () => {
-        const profileName = await this.handle.$('div > div > div > div:nth-of-type(2) > div > div:nth-of-type(2)');
-        const innerText = await profileName?.evaluate(el => el.innerText);
-        return innerText;
+        // if we have already fetched the description, return it
+        if (this.description) {
+            return this.description;
+        }
+        // otherwise, fetch the description and return it
+        const elemnet = await this.handle.$('div > div > div > div:nth-of-type(2) > div > div:nth-of-type(2)');
+        this.description = await elemnet?.evaluate(el => el.innerText) || '';
+        return this.description;
     }
 
     public takeScreenshot = async (): Promise<string> => {
@@ -36,6 +58,10 @@ export class Post implements IInteractable {
     }
 
     public getCaption = async (): Promise<string> => {
+        // if we have already fetched the caption, return it
+        if (this.caption) {
+            return this.caption;
+        }
         // Extract and log the post caption
         const captionSelector = `div.x9f619 span._ap3a div span._ap3a`;
         const captionElement = await this.handle.$(captionSelector);
@@ -64,7 +90,10 @@ export class Post implements IInteractable {
             caption = expandedCaption; // Update caption with expanded content
         }
 
-        return caption;
+        // Save the caption
+        this.caption = caption;
+        // Return the caption
+        return this.caption;
     }
 
     public getContentElement = async (): Promise<ElementHandle<HTMLElement> | null> => {

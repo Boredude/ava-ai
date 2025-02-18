@@ -1,8 +1,9 @@
 import { Page } from "puppeteer";
-import { Post } from "../models/post.model";
+import { Post } from "../models";
 import { ISingleInteraction } from "./single.interaction";
-import { getInstagramCommentSchema } from "../agent/schema/instagram.comment.schema";
+import { getInstagramCommentSchema } from "../agent/schema";
 import { run } from "../agent";
+import logger from "../config/logger";
 
 export class PostCommentInteraction implements ISingleInteraction<Post> {
     interactable: Post;

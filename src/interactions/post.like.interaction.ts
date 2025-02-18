@@ -1,5 +1,5 @@
 import { ElementHandle, Page } from "puppeteer";
-import { Post } from "../models/post.model";
+import { Post } from "../models";
 import { ISingleInteraction } from "./single.interaction";
 import logger from "../config/logger";
 

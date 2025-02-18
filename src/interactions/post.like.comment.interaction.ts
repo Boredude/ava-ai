@@ -1,5 +1,5 @@
 import { Page } from "puppeteer";
-import { Post } from "../models/post.model";
+import { Post } from "../models";
 import { PostLikeInteraction } from "./post.like.interaction";
 import { PostCommentInteraction } from "./post.comment.interaction";
 import { MultipleInteraction } from "./multiple.interaction";

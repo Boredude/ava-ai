@@ -1,15 +1,16 @@
 import { Browser, ElementHandle, Page } from "puppeteer";
-import { Post } from "../models/post.model";
+import { Post } from "../models";
 import { getClosestToTop } from "../utils/html";
 import { PostInteractionStrategy } from "../stategies/post.interaction.strategy";
-import { IOperator } from "./operator";
+import { IOperator, OperatorOptions } from "./operator";
 import delay from "delay";
+import logger from "../config/logger";
 
 export class FeedOperator implements IOperator {
     
-    public operate = async (page: Page, _browser: Browser): Promise<void> => {
+    public operate = async (page: Page, _browser: Browser, opts: OperatorOptions): Promise<void> => {
         // work on 50 feed items
-        for (let i = 0; i < 50; i++) {
+        for (let i = 0; i < opts.numOfInteractables; i++) {
             // Scroll with human-like behavior
             await this.scrollNaturally(page); 
             // get the most visible article
@@ -29,9 +30,11 @@ export class FeedOperator implements IOperator {
                 // create interaction strategy for the post
                 const strategy = new PostInteractionStrategy(post, page);
                 // interact with the post
-                await strategy.execute();
-                // mark post as interacted with
-                await post.markAsInteracted();
+                const result = await strategy.execute();
+                // mark post as interacted with if interaction was successful
+                if (result) {
+                    await post.markAsInteracted();
+                }
                 // wait 3 seconds before the moving to the next post
                 await delay(3000);
             }
