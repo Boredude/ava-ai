@@ -1,5 +1,5 @@
 import Datastore from 'nedb-promises';
-import { Profile } from '../models';
+import { SuggestedProfile } from '../models';
 import logger from '../config/logger';
 
 export class BlacklistProfileRepository {

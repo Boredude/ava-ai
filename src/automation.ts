@@ -7,6 +7,8 @@ import logger from "./config/logger";
 import { Instagram_cookiesExist, loadCookies, saveCookies } from "./utils";
 import { feedOperator } from "./operators/feed.operator";
 import { exploreOperator } from "./operators/explore.operator";
+import { unfollowOperator } from "./operators/unfollow.operator";
+import { followedProfileRepository } from "./repositories";
 
 // Add stealth plugin to puppeteer
 puppeteer.use(StealthPlugin());
@@ -84,8 +86,6 @@ export class Automation {
             await this.page.goto("https://www.instagram.com/accounts/login/");
             await this.page.waitForSelector('input[name="username"]');
 
-            // Waiting for manual login
-
             // Wait for navigation after login
             await this.page.waitForNavigation();
     
@@ -93,8 +93,21 @@ export class Automation {
             const cookies = await this.browser.cookies();
             // logger.info("Saving cookies after login...",cookies);
             await saveCookies("./cookies/Instagramcookies.json", cookies);
-            // return
-            return true;
+            await this.page.setCookie(...cookies);
+            logger.info('Cookies loaded and set on the page.');
+    
+            // Navigate to Instagram to verify if cookies are valid
+            await this.page.goto("https://www.instagram.com/", { waitUntil: 'networkidle2' });
+    
+            // Check if login was successful by verifying page content (e.g., user profile or feed)
+            const isLoggedIn = await this.page.$("a[href='/direct/inbox/']");
+            if (isLoggedIn) {
+                logger.info("Login verified with cookies.");
+                return true;
+            } else {
+                logger.warn("Cookies invalid or expired. Login required.");
+                return false;
+            }
         } catch (error) {
             // logger.error("Error logging in with credentials:", error);
             logger.error("Error logging in with credentials:");
@@ -110,8 +123,14 @@ export class Automation {
         }
 
         // TODO: define the operations to be performed
-        // await feedOperator.operate(this.page, this.browser,{ numOfInteractables: 50 });
-        await exploreOperator.operate(this.page, this.browser, { numOfInteractables: 1 });
+        await followedProfileRepository.insert({
+            name: "hapshutaofficial",
+            link: "https://www.instagram.com/hapshutaofficial/",
+            followedAt: 1739822792
+        })
+        //await feedOperator.operate(this.page, this.browser,{ numOfInteractables: 50 });
+        // await exploreOperator.operate(this.page, this.browser, { numOfInteractables: 10 });
+        await unfollowOperator.operate(this.page, this.browser, { numOfInteractables: 1 });
     }
 
     public close = async (): Promise<void> => {

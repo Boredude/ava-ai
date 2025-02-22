@@ -1,13 +1,13 @@
 import { ElementHandle, Page } from "puppeteer";
-import { Profile } from "../models";
+import { SuggestedProfile } from "../models";
 import { ISingleInteraction } from "./single.interaction";
 import logger from "../config/logger";
 
-export class ProfileFollowInteraction implements ISingleInteraction<Profile> {
-    interactable: Profile;
+export class SuggestedProfileFollowInteraction implements ISingleInteraction<SuggestedProfile> {
+    interactable: SuggestedProfile;
     page: Page;
 
-    constructor(profile: Profile, page: Page) {
+    constructor(profile: SuggestedProfile, page: Page) {
         this.interactable = profile;
         this.page = page;
     }

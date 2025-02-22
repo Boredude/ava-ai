@@ -1,6 +1,6 @@
 import { Page, Browser } from "puppeteer";
 import { IOperator, OperatorOptions } from "./operator";
-import { Profile } from "../models";
+import { SuggestedProfile } from "../models";
 import { ProfileInteractionStrategy } from "../stategies";
 import delay from "delay";
 
@@ -10,34 +10,34 @@ export class ExploreOperator implements IOperator {
         // Navigate to explore page
         await page.goto("https://www.instagram.com/explore/people/", { waitUntil: 'networkidle2' });
         // Get all profiles
-        const profiles = await this.getProfiles(page);
+        const suggestedProfiles = await this.getSuggestedProfiles(page);
         // Sort profiles by mutual followers
-        const sortedProfiles = await this.sortByMutualFollowers(profiles, opts.numOfInteractables);
+        const profiles = await this.sortByMutualFollowers(suggestedProfiles, opts.numOfInteractables);
         // Print profiles
-        for (const profile of sortedProfiles) {
+        for (const profile of profiles) {
             // check if the profile should be interacted with
             if (await profile.shouldInteractWith()) {
-                // create interaction strategy for the post
+                // create interaction strategy for the profile
                 const strategy = new ProfileInteractionStrategy(profile, page);
-                // interact with the post
+                // interact with the profile
                 const result = await strategy.execute();
-                // mark post as interacted with if interaction was successful
+                // mark profile as interacted with if interaction was successful
                 if (result) {
                     await profile.markAsInteracted();
                 }
-                // wait 3 seconds before the moving to the next post
+                // wait 3 seconds before the moving to the next profile
                 await delay(3000);
             }
         }
     }
 
-    private getProfiles = async (page: Page): Promise<Profile[]> => {
+    private getSuggestedProfiles = async (page: Page): Promise<SuggestedProfile[]> => {
         // Get all profiles
         const profiles = await page.$$('div.x1dm5mii');
-        return profiles.map(profile => new Profile(profile));
+        return profiles.map(profile => new SuggestedProfile(profile));
     }
 
-    private sortByMutualFollowers = async (profiles: Profile[], numOfProfiles: number): Promise<Profile[]> => {
+    private sortByMutualFollowers = async (profiles: SuggestedProfile[], numOfProfiles: number): Promise<SuggestedProfile[]> => {
         // If the number of profiles requested is greater than the number of profiles available, return all profiles
         if (numOfProfiles >= profiles.length) {
             return profiles;
