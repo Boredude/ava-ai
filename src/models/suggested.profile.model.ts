@@ -2,7 +2,7 @@ import { ElementHandle } from "puppeteer";
 import { IInteractable } from "./interactable.model";
 import { blacklistProfileRepository, followedProfileRepository } from "../repositories";
 
-export class Profile implements IInteractable {
+export class SuggestedProfile implements IInteractable {
     
     public readonly handle: ElementHandle<HTMLElement>;
 

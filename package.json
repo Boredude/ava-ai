@@ -3,10 +3,7 @@
   "version": "1.0.0",
   "main": "src/index.ts",
   "scripts": {
-    "start": "tsc && node build/index.js",
-    "train-model": "tsc && node build/Agent/training/Model.js",
-    "train:link": "tsc && node build/Agent/training/WebsiteScraping.js",
-    "train:audio": "tsc && node build/Agent/training/TrainWithAudio.js"
+    "start": "tsc && node build/index.js"
   },
   "keywords": [],
   "author": "",
