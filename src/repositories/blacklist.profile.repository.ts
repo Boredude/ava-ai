@@ -10,7 +10,7 @@ export class BlacklistProfileRepository {
         this.db = Datastore.create({ filename: 'db/blacklist-profiles.json', autoload: true });
     }
 
-    public add = async (profileName: string): Promise<void> => {
+    public insert = async (profileName: string): Promise<void> => {
         try {
             await this.db.insert({ profileName });
             logger.info(`db: saved profile in blacklist: ${profileName}`);

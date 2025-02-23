@@ -121,13 +121,6 @@ export class Automation {
         if (!this.page || !this.browser) {
             throw new Error("Automation was not initialized.");
         }
-
-        // TODO: define the operations to be performed
-        await followedProfileRepository.insert({
-            name: "hapshutaofficial",
-            link: "https://www.instagram.com/hapshutaofficial/",
-            followedAt: 1739822792
-        })
         //await feedOperator.operate(this.page, this.browser,{ numOfInteractables: 50 });
         // await exploreOperator.operate(this.page, this.browser, { numOfInteractables: 10 });
         await unfollowOperator.operate(this.page, this.browser, { numOfInteractables: 1 });

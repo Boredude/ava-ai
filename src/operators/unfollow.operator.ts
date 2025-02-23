@@ -1,7 +1,7 @@
 import { Page, Browser } from "puppeteer";
 import { IOperator, OperatorOptions } from "./operator";
 import delay from "delay";
-import { followedProfileRepository } from "../repositories";
+import { blacklistProfileRepository, followedProfileRepository } from "../repositories";
 import logger from "../config/logger";
 import { FullProfile } from "../models/full.profile.model";
 import { FullProfileFollowInteraction } from "../interactions/full.profile.unfollow.interaction";
@@ -34,7 +34,10 @@ export class UnfollowOperator implements IOperator {
                     const result = await interaction.interact();
                     // delete profile from followed profiles if interaction was successful
                     if (result) {
-                        //await followedProfileRepository.delete(name);
+                        // delete it from followed profile list
+                        await followedProfileRepository.delete(name);
+                        // add it to blacklist profile list so it wouldn't be followed again
+                        await blacklistProfileRepository.insert(name);
                     }
                 }
             }

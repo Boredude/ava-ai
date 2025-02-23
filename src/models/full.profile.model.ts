@@ -1,6 +1,6 @@
 import { ElementHandle } from "puppeteer";
 import { IInteractable } from "./interactable.model";
-import { blacklistProfileRepository, followedProfileRepository } from "../repositories";
+import { blacklistProfileRepository } from "../repositories";
 
 export class FullProfile implements IInteractable {
     
