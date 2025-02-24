@@ -2,6 +2,7 @@ import { ElementHandle, Page } from "puppeteer";
 import { Post } from "../models";
 import { ISingleInteraction } from "./single.interaction";
 import logger from "../config/logger";
+import { interactionLogger } from "../utils/interaction.logger";
 
 export class PostLikeInteraction implements ISingleInteraction<Post> {
     interactable: Post;
@@ -19,6 +20,8 @@ export class PostLikeInteraction implements ISingleInteraction<Post> {
             await likeButton!.click();
             await this.page.keyboard.press("Enter");
             logger.info(`Post liked.`);
+            // log interaction
+            interactionLogger.log('post like');
             return true;
         } catch (error) {
             console.error("Failed to like the post:", error);

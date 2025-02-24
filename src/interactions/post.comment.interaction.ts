@@ -4,6 +4,7 @@ import { ISingleInteraction } from "./single.interaction";
 import { getInstagramCommentSchema } from "../agent/schema";
 import { run } from "../agent";
 import logger from "../config/logger";
+import { interactionLogger } from "../utils/interaction.logger";
 
 export class PostCommentInteraction implements ISingleInteraction<Post> {
     interactable: Post;
@@ -17,7 +18,8 @@ export class PostCommentInteraction implements ISingleInteraction<Post> {
     async interact(): Promise<boolean> {
         try {
             // Comment on the post
-            const comment = await this.generateComment();
+            const caption = await this.interactable.getCaption();
+            const comment = await this.generateComment(caption);
             const commentBox = await this.interactable.handle.$('textarea');
             if (commentBox) {
                 logger.info(`Commenting on post ...`);
@@ -38,6 +40,10 @@ export class PostCommentInteraction implements ISingleInteraction<Post> {
             } else {
                 logger.info("Comment box not found.");
             }
+
+            // log interaction
+            interactionLogger.log('post comment', `Caption: ${caption}\nComment: ${comment}`);
+
             return true;
         } catch (error) {
             console.error("Interaction failed:", error);
@@ -60,8 +66,7 @@ export class PostCommentInteraction implements ISingleInteraction<Post> {
         return true;
     }
 
-    private generateComment = async (): Promise<string> => {
-        const caption = await this.interactable.getCaption();
+    private generateComment = async (caption: string): Promise<string> => {
         logger.info(`Commenting on post ...`);
         const prompt = `Craft an short, engaging, and mature reply to the following post: "${caption}". 
 Ensure the reply is relevant and adds value to the conversation. 

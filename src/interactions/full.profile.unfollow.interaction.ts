@@ -4,6 +4,7 @@ import logger from "../config/logger";
 import { FullProfile } from "../models/full.profile.model";
 import delay from "delay";
 import { del } from "request";
+import { interactionLogger } from "../utils/interaction.logger";
 
 export class FullProfileFollowInteraction implements ISingleInteraction<FullProfile> {
     interactable: FullProfile;
@@ -71,6 +72,10 @@ export class FullProfileFollowInteraction implements ISingleInteraction<FullProf
                 logger.debug(`Dialog closed by clicking the close button.`);
             }
             logger.info(`Profile unfollowed.`);
+            // log interaction
+            const profileName = await this.interactable.getProfileName();
+            interactionLogger.log('unfollow', profileName);
+
             return true;
         } catch (error) {
             logger.error("Failed to unfollow the profile:", error);

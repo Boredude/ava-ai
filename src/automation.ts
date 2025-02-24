@@ -9,6 +9,7 @@ import { feedOperator } from "./operators/feed.operator";
 import { exploreOperator } from "./operators/explore.operator";
 import { unfollowOperator } from "./operators/unfollow.operator";
 import { followedProfileRepository } from "./repositories";
+import { interactionLogger } from "./utils/interaction.logger";
 
 // Add stealth plugin to puppeteer
 puppeteer.use(StealthPlugin());
@@ -121,9 +122,11 @@ export class Automation {
         if (!this.page || !this.browser) {
             throw new Error("Automation was not initialized.");
         }
-        //await feedOperator.operate(this.page, this.browser,{ numOfInteractables: 50 });
+        await feedOperator.operate(this.page, this.browser,{ numOfInteractables: 50 });
+        // log all interactions
+        logger.info(interactionLogger.summary());
         // await exploreOperator.operate(this.page, this.browser, { numOfInteractables: 10 });
-        await unfollowOperator.operate(this.page, this.browser, { numOfInteractables: 1 });
+        //await unfollowOperator.operate(this.page, this.browser, { numOfInteractables: 1 });
     }
 
     public close = async (): Promise<void> => {

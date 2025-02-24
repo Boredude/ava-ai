@@ -2,6 +2,7 @@ import { ElementHandle, Page } from "puppeteer";
 import { SuggestedProfile } from "../models";
 import { ISingleInteraction } from "./single.interaction";
 import logger from "../config/logger";
+import { interactionLogger } from "../utils/interaction.logger";
 
 export class SuggestedProfileFollowInteraction implements ISingleInteraction<SuggestedProfile> {
     interactable: SuggestedProfile;
@@ -27,6 +28,10 @@ export class SuggestedProfileFollowInteraction implements ISingleInteraction<Sug
                 // wait until the button changes to "Following" or "Requested"
                 return followButton.innerText === "Following" || followButton.innerText === "Requested";
             }, {}, followButton);
+            // log interaction
+            const profileName = await this.interactable.getProfileName();
+            interactionLogger.log('follow', profileName);
+            // return interaction successful
             return true;
         } catch (error) {
             console.error("Failed to follow the profile:", error);
